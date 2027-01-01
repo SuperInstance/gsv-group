@@ -28,8 +28,18 @@ fn header(
             source,
             sentence,
         ),
-        fact("gsv_total", vec![atom(source), Arg::Int(total)], source, sentence),
-        fact("gsv_index", vec![atom(source), Arg::Int(index)], source, sentence),
+        fact(
+            "gsv_total",
+            vec![atom(source), Arg::Int(total)],
+            source,
+            sentence,
+        ),
+        fact(
+            "gsv_index",
+            vec![atom(source), Arg::Int(index)],
+            source,
+            sentence,
+        ),
         fact(
             "gsv_in_view",
             vec![atom(source), Arg::Int(in_view)],
@@ -39,6 +49,9 @@ fn header(
     ]
 }
 
+// A satellite fixture has five fields; grouping them into a struct would
+// only move the same five values, so the helper keeps them as arguments.
+#[allow(clippy::too_many_arguments)]
 fn sat(
     facts: &mut Vec<Fact>,
     source: &str,
@@ -81,35 +94,123 @@ fn sat(
     }
 }
 
-const FRAG1: &str =
-    "$GPGSV,3,1,11,03,03,111,00,04,15,270,00,06,01,010,00,13,06,292,00*74";
-const FRAG2: &str =
-    "$GPGSV,3,2,11,14,25,170,00,16,57,208,39,18,67,296,40,19,40,246,00*74";
+const FRAG1: &str = "$GPGSV,3,1,11,03,03,111,00,04,15,270,00,06,01,010,00,13,06,292,00*74";
+const FRAG2: &str = "$GPGSV,3,2,11,14,25,170,00,16,57,208,39,18,67,296,40,19,40,246,00*74";
 const FRAG3: &str = "$GPGSV,3,3,11,22,42,067,42,24,14,311,43,27,05,244,00,,,,*4D";
 
 fn sitting_fragment_1() -> Vec<Fact> {
     let mut facts = header("nmea1", FRAG1, "GP", 3, 1, 11);
-    sat(&mut facts, "nmea1", FRAG1, 1, 3, Some(3), Some(111), Some(0));
-    sat(&mut facts, "nmea1", FRAG1, 2, 4, Some(15), Some(270), Some(0));
+    sat(
+        &mut facts,
+        "nmea1",
+        FRAG1,
+        1,
+        3,
+        Some(3),
+        Some(111),
+        Some(0),
+    );
+    sat(
+        &mut facts,
+        "nmea1",
+        FRAG1,
+        2,
+        4,
+        Some(15),
+        Some(270),
+        Some(0),
+    );
     sat(&mut facts, "nmea1", FRAG1, 3, 6, Some(1), Some(10), Some(0));
-    sat(&mut facts, "nmea1", FRAG1, 4, 13, Some(6), Some(292), Some(0));
+    sat(
+        &mut facts,
+        "nmea1",
+        FRAG1,
+        4,
+        13,
+        Some(6),
+        Some(292),
+        Some(0),
+    );
     facts
 }
 
 fn sitting_fragment_2() -> Vec<Fact> {
     let mut facts = header("nmea2", FRAG2, "GP", 3, 2, 11);
-    sat(&mut facts, "nmea2", FRAG2, 1, 14, Some(25), Some(170), Some(0));
-    sat(&mut facts, "nmea2", FRAG2, 2, 16, Some(57), Some(208), Some(39));
-    sat(&mut facts, "nmea2", FRAG2, 3, 18, Some(67), Some(296), Some(40));
-    sat(&mut facts, "nmea2", FRAG2, 4, 19, Some(40), Some(246), Some(0));
+    sat(
+        &mut facts,
+        "nmea2",
+        FRAG2,
+        1,
+        14,
+        Some(25),
+        Some(170),
+        Some(0),
+    );
+    sat(
+        &mut facts,
+        "nmea2",
+        FRAG2,
+        2,
+        16,
+        Some(57),
+        Some(208),
+        Some(39),
+    );
+    sat(
+        &mut facts,
+        "nmea2",
+        FRAG2,
+        3,
+        18,
+        Some(67),
+        Some(296),
+        Some(40),
+    );
+    sat(
+        &mut facts,
+        "nmea2",
+        FRAG2,
+        4,
+        19,
+        Some(40),
+        Some(246),
+        Some(0),
+    );
     facts
 }
 
 fn sitting_fragment_3() -> Vec<Fact> {
     let mut facts = header("nmea3", FRAG3, "GP", 3, 3, 11);
-    sat(&mut facts, "nmea3", FRAG3, 1, 22, Some(42), Some(67), Some(42));
-    sat(&mut facts, "nmea3", FRAG3, 2, 24, Some(14), Some(311), Some(43));
-    sat(&mut facts, "nmea3", FRAG3, 3, 27, Some(5), Some(244), Some(0));
+    sat(
+        &mut facts,
+        "nmea3",
+        FRAG3,
+        1,
+        22,
+        Some(42),
+        Some(67),
+        Some(42),
+    );
+    sat(
+        &mut facts,
+        "nmea3",
+        FRAG3,
+        2,
+        24,
+        Some(14),
+        Some(311),
+        Some(43),
+    );
+    sat(
+        &mut facts,
+        "nmea3",
+        FRAG3,
+        3,
+        27,
+        Some(5),
+        Some(244),
+        Some(0),
+    );
     facts
 }
 
@@ -167,10 +268,7 @@ fn disagreeing_total_refuses() {
         }
     }
     let err = assemble_lifted(&[sitting_fragment_1(), sitting_fragment_2(), third]).unwrap_err();
-    assert_eq!(
-        err,
-        GroupError::DisagreeingTotal { left: 3, right: 2 }
-    );
+    assert_eq!(err, GroupError::DisagreeingTotal { left: 3, right: 2 });
 }
 
 #[test]
@@ -230,14 +328,22 @@ fn source_identity_stays_on_each_sat() {
         sitting_fragment_3(),
     ])
     .unwrap();
-    assert!(group.sats.iter().take(4).all(|sat| sat.source_id == "nmea1"));
+    assert!(group
+        .sats
+        .iter()
+        .take(4)
+        .all(|sat| sat.source_id == "nmea1"));
     assert!(group
         .sats
         .iter()
         .skip(4)
         .take(4)
         .all(|sat| sat.source_id == "nmea2"));
-    assert!(group.sats.iter().skip(8).all(|sat| sat.source_id == "nmea3"));
+    assert!(group
+        .sats
+        .iter()
+        .skip(8)
+        .all(|sat| sat.source_id == "nmea3"));
 }
 
 #[test]

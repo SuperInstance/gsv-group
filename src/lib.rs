@@ -107,15 +107,40 @@ pub struct Group {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GroupError {
     Empty,
-    MissingHeader { source_id: String, field: String },
-    Incomplete { total: i64, missing: Vec<i64> },
-    DuplicateIndex { index: i64 },
-    DisagreeingTalker { left: String, right: String },
-    DisagreeingTotal { left: i64, right: i64 },
-    DisagreeingInView { left: i64, right: i64 },
-    DisagreeingSignal { left: Option<i64>, right: Option<i64> },
-    IndexOutOfRange { index: i64, total: i64 },
-    MalformedFact { detail: String },
+    MissingHeader {
+        source_id: String,
+        field: String,
+    },
+    Incomplete {
+        total: i64,
+        missing: Vec<i64>,
+    },
+    DuplicateIndex {
+        index: i64,
+    },
+    DisagreeingTalker {
+        left: String,
+        right: String,
+    },
+    DisagreeingTotal {
+        left: i64,
+        right: i64,
+    },
+    DisagreeingInView {
+        left: i64,
+        right: i64,
+    },
+    DisagreeingSignal {
+        left: Option<i64>,
+        right: Option<i64>,
+    },
+    IndexOutOfRange {
+        index: i64,
+        total: i64,
+    },
+    MalformedFact {
+        detail: String,
+    },
 }
 
 impl fmt::Display for GroupError {
@@ -226,25 +251,31 @@ pub fn fragment_from_lifted(facts: &[Fact]) -> Result<Fragment, GroupError> {
             "gsv_elev" => {
                 let slot = slot_arg(fact)?;
                 let value = sat_value(fact)?;
-                let sat = slots.get_mut(&slot).ok_or_else(|| GroupError::MalformedFact {
-                    detail: format!("elevation without sat slot {slot}"),
-                })?;
+                let sat = slots
+                    .get_mut(&slot)
+                    .ok_or_else(|| GroupError::MalformedFact {
+                        detail: format!("elevation without sat slot {slot}"),
+                    })?;
                 sat.elev = Some(value);
             }
             "gsv_az" => {
                 let slot = slot_arg(fact)?;
                 let value = sat_value(fact)?;
-                let sat = slots.get_mut(&slot).ok_or_else(|| GroupError::MalformedFact {
-                    detail: format!("azimuth without sat slot {slot}"),
-                })?;
+                let sat = slots
+                    .get_mut(&slot)
+                    .ok_or_else(|| GroupError::MalformedFact {
+                        detail: format!("azimuth without sat slot {slot}"),
+                    })?;
                 sat.az = Some(value);
             }
             "gsv_snr" => {
                 let slot = slot_arg(fact)?;
                 let value = sat_value(fact)?;
-                let sat = slots.get_mut(&slot).ok_or_else(|| GroupError::MalformedFact {
-                    detail: format!("SNR without sat slot {slot}"),
-                })?;
+                let sat = slots
+                    .get_mut(&slot)
+                    .ok_or_else(|| GroupError::MalformedFact {
+                        detail: format!("SNR without sat slot {slot}"),
+                    })?;
                 sat.snr = Some(value);
             }
             _ => {}
@@ -367,12 +398,14 @@ pub fn assemble_lifted(fragments: &[Vec<Fact>]) -> Result<Group, GroupError> {
 }
 
 fn required_int(facts: &[Fact], pred: &str, source_id: &str) -> Result<i64, GroupError> {
-    let fact = facts.iter().find(|fact| fact.pred == pred).ok_or_else(|| {
-        GroupError::MissingHeader {
-            source_id: source_id.to_string(),
-            field: pred.to_string(),
-        }
-    })?;
+    let fact =
+        facts
+            .iter()
+            .find(|fact| fact.pred == pred)
+            .ok_or_else(|| GroupError::MissingHeader {
+                source_id: source_id.to_string(),
+                field: pred.to_string(),
+            })?;
     match fact.args.get(1) {
         Some(Arg::Int(value)) => Ok(*value),
         _ => Err(GroupError::MalformedFact {
